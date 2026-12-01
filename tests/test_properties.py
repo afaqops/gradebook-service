@@ -39,4 +39,4 @@ def test_percentage_does_not_exceed_assessment_weight(scores):
                     "score": score,
                 })
 
-        assert float(gradebook.pct("S1")) <= 10
+    assert float(gradebook.pct(state, "S1")) <= 10

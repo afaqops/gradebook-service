@@ -18,9 +18,9 @@ import gradebook
         ),
     ],
 )
-def test_percentage_for_scores(loaded, scores, expected):
+def test_percentage_for_scores(state, scores, expected):
     for assessment, score in scores.items():
-        loaded["marks"].append(
+        state["marks"].append(
             {
                 "student": "S1",
                 "assessment": assessment,
@@ -28,16 +28,20 @@ def test_percentage_for_scores(loaded, scores, expected):
             }
         )
 
-    result = gradebook.pct("S1")
+    result = gradebook.pct(state, "S1")
 
     assert result == expected
 
 
-def test_mark_for_unknown_assessment_is_ignored(loaded):
-    loaded["marks"].append(
+def test_mark_for_unknown_assessment_is_ignored(state):
+    state["marks"].append(
         {"student": "S1", "assessment": "GHOST", "score": 15}
     )
 
-    result = gradebook.pct("S1")
+    result = gradebook.pct(state, "S1")
 
     assert result == "0"
+
+
+def test_pct_accepts_explicit_state(state):
+    assert gradebook.pct(state, "S1") == "0"

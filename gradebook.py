@@ -87,17 +87,17 @@ def add_assessment(
     )
 
 
-def pct(sid: str) -> str:
+def pct(state: dict[str, Any], sid: str) -> str:
     """Calculate the weighted percentage grade for a student."""
     total = 0.0
     got = 0.0
 
-    for mark in STATE["marks"]:
+    for mark in state["marks"]:
         if mark.get("student") != sid:
             continue
 
         assessment_id = mark.get("assessment")
-        assessment = STATE["assessments"].get(assessment_id)
+        assessment = state["assessments"].get(assessment_id)
 
         if not assessment:
             continue
@@ -235,7 +235,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
             raise NotFoundError("Student not found.")
 
         student = dict(STATE["students"][sid])
-        student["percentage"] = pct(sid)
+        student["percentage"] = pct(STATE, sid)
 
         return 200, student
 
@@ -250,7 +250,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 {
                     "id": sid,
                     "name": STATE["students"][sid]["name"],
-                    "pct": pct(sid),
+                    "pct": pct(STATE, sid),
                 }
             )
 
