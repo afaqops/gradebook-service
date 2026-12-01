@@ -45,3 +45,28 @@ def test_mark_for_unknown_assessment_is_ignored(state):
 
 def test_pct_accepts_explicit_state(state):
     assert gradebook.pct(state, "S1") == "0"
+
+
+def test_pct_isolates_independent_states():
+    first_state = {
+        "students": {"S1": {"id": "S1", "name": "Ayesha"}},
+        "assessments": {
+            "A1": {"id": "A1", "title": "Quiz 1", "weight": 10, "total": 20}
+        },
+        "marks": [{"student": "S1", "assessment": "A1", "score": 15}],
+    }
+    second_state = {
+        "students": {"S1": {"id": "S1", "name": "Ayesha"}},
+        "assessments": {
+            "A1": {"id": "A1", "title": "Quiz 1", "weight": 10, "total": 20}
+        },
+        "marks": [{"student": "S1", "assessment": "A1", "score": 20}],
+    }
+
+    first_result = gradebook.pct(first_state, "S1")
+    second_result = gradebook.pct(second_state, "S1")
+
+    assert first_result == "7.5"
+    assert second_result == "10.0"
+    assert first_result != second_result
+    assert gradebook.pct(first_state, "S1") == "7.5"

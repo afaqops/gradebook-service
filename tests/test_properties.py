@@ -30,13 +30,12 @@ def test_percentage_does_not_exceed_assessment_weight(scores):
         "marks": [],
     }
 
-    with patch.object(gradebook, "STATE", state):
-        with patch.object(gradebook, "save"):
-            for score in scores:
-                gradebook.add_mark({
-                    "student": "S1",
-                    "assessment": "A1",
-                    "score": score,
-                })
+    with patch.object(gradebook, "STATE", state), patch.object(gradebook, "save"):
+        for score in scores:
+            gradebook.add_mark({
+                "student": "S1",
+                "assessment": "A1",
+                "score": score,
+            })
 
     assert float(gradebook.pct(state, "S1")) <= 10

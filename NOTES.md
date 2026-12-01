@@ -57,3 +57,11 @@ Note: `report.py` is outside today's task.
 | `gradebook.py:253` (`Handler.get_report`) | `gradebook.STATE` | Pass `STATE` explicitly: `pct(STATE, sid)` |
 | `tests/test_pct.py` (`loaded` fixture) | `gradebook.STATE` patched via `loaded` | Replace `loaded` with `state` fixture and pass `gradebook.pct(state, "S1")` |
 | `tests/test_properties.py` (`test_pct_never_exceeds_weight`) | `gradebook.STATE` patched via `patch.object` | Remove `patch.object` and pass local `state` directly: `gradebook.pct(state, "S1")` |
+
+### Task 5 Observations
+- **Observed `GET /report` response**: Status `200`, JSON body `[{"id": "S2", "name": "Bilal", "pct": "7.5"}, {"id": "S1", "name": "Ayesha", "pct": "0"}]` (preserves insertion order and `"0"` for a student with no marks, both before and after changing `pct()`).
+- **Callers changed**:
+  - `gradebook.py`: `Handler.get_student` (`pct(STATE, sid)`) and `Handler.get_report` (`pct(STATE, sid)`).
+  - `tests/test_pct.py`: replaced `loaded` fixture with `state` fixture and called `gradebook.pct(state, "S1")`.
+  - `tests/test_properties.py`: called `gradebook.pct(state, "S1")` directly with its local `state`.
+- **Behaviour to address separately**: `pct()` returns `"0"` when a student has no marks (instead of `"0.0"` or `None`/`"N/A"`), and `Handler` routes still read from module-global `STATE` rather than an injected store.
