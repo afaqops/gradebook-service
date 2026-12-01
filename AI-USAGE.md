@@ -1,14 +1,14 @@
 # AI Usage Declaration
 
 ## What AI generated
-- Used an AI coding assistant to help execute the refactoring steps in `report.py`, document the code smells in `NOTES.md`, and run verification checks (`pytest`, `ruff`, `mypy`).
+- Used an AI coding assistant to help write the Lab 08 characterisation tests, trace `pct()` callers, refactor `pct(state, sid)` to accept state explicitly, update `NOTES.md`, and run verification checks (`pytest`, `ruff`, `mypy`).
 
 ## What I checked
-- Verified that `tests/test_report.py` was never modified after its initial commit (`git log --oneline -- tests/test_report.py`).
-- Verified that `pytest` passed all 51 tests after every refactoring step.
-- Verified `ruff check .` and `mypy report.py` passed cleanly without warnings or errors.
-- Reviewed each refactored function (`weighted_score`, `letter_grade`, `build_report`) and named constants (`GRADE_A`, `GRADE_B`, `GRADE_C`) to ensure behavior remained unchanged.
+- Verified that `pytest -q` passed all existing 51 tests on `main` before branching.
+- Verified that `test_report_lists_students_and_percentages_in_insertion_order` passed before and after changing `pct()`.
+- Verified that every `pct()` caller in `gradebook.py`, `tests/test_pct.py`, and `tests/test_properties.py` passes `state` explicitly and `patch.object` was removed from `tests/test_properties.py`.
+- Verified `pytest -q`, `ruff check .`, and `mypy gradebook.py` passed cleanly.
 
 ## What I rejected and why
-- Rejected changing any test cases or adding new assertions to `tests/test_report.py` because the lab rules strictly forbid modifying the tests during refactoring.
-- Rejected introducing extra abstractions or classes beyond `weighted_score` and `letter_grade` to keep the refactoring minimal, focused, and faithful to each lab task.
+- Rejected changing the existing percentage formula or HTTP response format (e.g., `"0"` for no marks) because Lab 08 requires preserving existing behaviour and only documenting possible policy changes in `NOTES.md`.
+- Rejected modifying `report.py` because it is outside the scope of Lab 08.
