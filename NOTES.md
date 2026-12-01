@@ -44,3 +44,16 @@
 ### Lab 05 Notes
 - Cycle 1 & 2 for ensure_weight_fits: validated weights sum to at most 100.
 - Duplicate marks defect resolved: replacing previous mark for same student and assessment.
+
+
+## Lab 08: Legacy Code — Characterisation Tests and Seams
+
+### `pct()` Dependency Table
+Note: `report.py` is outside today's task.
+
+| Caller | Hidden dependency | Change needed |
+| --- | --- | --- |
+| `gradebook.py:238` (`Handler.get_student`) | `gradebook.STATE` | Pass `STATE` explicitly: `pct(STATE, sid)` |
+| `gradebook.py:253` (`Handler.get_report`) | `gradebook.STATE` | Pass `STATE` explicitly: `pct(STATE, sid)` |
+| `tests/test_pct.py` (`loaded` fixture) | `gradebook.STATE` patched via `loaded` | Replace `loaded` with `state` fixture and pass `gradebook.pct(state, "S1")` |
+| `tests/test_properties.py` (`test_pct_never_exceeds_weight`) | `gradebook.STATE` patched via `patch.object` | Remove `patch.object` and pass local `state` directly: `gradebook.pct(state, "S1")` |
