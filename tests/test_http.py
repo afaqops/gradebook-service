@@ -1,5 +1,6 @@
 import http.client
 import http.server
+import json
 import threading
 from collections.abc import Iterator
 from typing import Any
@@ -44,3 +45,46 @@ def test_get_student_handles_trailing_slash_and_query(port: int, path: str) -> N
 def test_body_that_is_not_utf8_is_a_bad_request(port: int) -> None:
     status, _ = send(port, "POST", "/students", body=b"\x80\x81\x82")
     assert status == 400
+
+
+def test_report_lists_students_and_percentages_in_insertion_order(
+    port: int, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(
+        gradebook,
+        "STATE",
+        {"students": {}, "assessments": {}, "marks": []},
+    )
+    send(
+        port,
+        "POST",
+        "/students",
+        body=json.dumps({"id": "S2", "name": "Bilal"}).encode("utf-8"),
+    )
+    send(
+        port,
+        "POST",
+        "/students",
+        body=json.dumps({"id": "S1", "name": "Ayesha"}).encode("utf-8"),
+    )
+    send(
+        port,
+        "POST",
+        "/assessments",
+        body=json.dumps({"id": "A1", "title": "Quiz 1", "weight": 10, "total": 20}).encode("utf-8"),
+    )
+    send(
+        port,
+        "POST",
+        "/marks",
+        body=json.dumps({"student": "S2", "assessment": "A1", "score": 15}).encode(
+            "utf-8"
+        ),
+    )
+
+    status, body = send(port, "GET", "/report")
+    assert status == 200
+    assert json.loads(body) == [
+        {"id": "S2", "name": "Bilal", "pct": "7.5"},
+        {"id": "S1", "name": "Ayesha", "pct": "0"},
+    ]
