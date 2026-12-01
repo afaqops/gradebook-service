@@ -1,4 +1,14 @@
-# Lab 06: Debugging and Regression Tests
+# Lab 07: Code Smells and Refactoring
+
+| Smell | Where | Refactoring |
+| --- | --- | --- |
+| Unclear names | `build_report` in `report.py` (`r`, `t`, `g`, `m`, `sum_all`, `avg`, `ag`, `text`) | Rename Variable (`student`, `score`, `grade`, `mark`, `total_score`, `average`, `average_grade`, `report`) |
+| Long function | `build_report` in `report.py` (calculates weighted score, assigns letter grades, formats lines, and computes class average in one function) | Extract Function (`weighted_score(marks)`) |
+| Duplicate code | `build_report` in `report.py` (two identical `if/elif/else` chains converting `t` and `avg` into letter grades `g` and `ag`) | Extract Function (`letter_grade(score)`) and call it in both places |
+| Magic numbers | `build_report` in `report.py` (bare grade threshold numbers `85`, `70`, `50` repeated in both `if/elif` chains) | Named Constant (`GRADE_A = 85`, `GRADE_B = 70`, `GRADE_C = 50`) |
+| String concatenation | `build_report` in `report.py` (building student and class average lines with `+` and `str(...)`) | Replace string joining with f-strings |
+
+## Lab 06: Debugging and Regression Tests
 
 | Bug | Cause | Fix | Test |
 | --- | --- | --- | --- |
