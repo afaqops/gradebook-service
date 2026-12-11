@@ -1,3 +1,4 @@
+from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
@@ -41,3 +42,33 @@ def test_text_export(tmp_path: Path) -> None:
         "S1 Ayesha 84.0\n"
         "S2 Bilal 40.0\n"
     )
+
+
+def _make_fake_writer() -> tuple[list[tuple[str, str]], Callable[[str, str], None]]:
+    """Return a capture list and a fake writer that appends (path, text) to it."""
+    written: list[tuple[str, str]] = []
+
+    def fake_writer(path: str, text: str) -> None:
+        written.append((path, text))
+
+    return written, fake_writer
+
+
+def test_csv_export_with_fake_writer() -> None:
+    written, fake_writer = _make_fake_writer()
+    export_report(ROWS, "csv", "ignored.csv", write=fake_writer)
+    assert written == [
+        (
+            "ignored.csv",
+            "id,name,percentage\n"
+            "S1,Ayesha,84.0\n"
+            "S2,Bilal,40.0\n",
+        )
+    ]
+
+
+def test_unknown_format_writes_nothing_with_fake_writer() -> None:
+    written, fake_writer = _make_fake_writer()
+    with pytest.raises(ValueError, match="unknown format"):
+        export_report(ROWS, "xml", "ignored.xml", write=fake_writer)
+    assert written == []

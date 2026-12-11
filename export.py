@@ -37,8 +37,17 @@ def render(rows: list[dict[str, Any]], fmt: str) -> str:
     return formatter(rows)
 
 
-def export_report(rows: list[dict[str, Any]], fmt: str, path: str) -> None:
-    """Export student report rows to a file in the requested format."""
-    text = render(rows, fmt)
+def write_file(path: str, text: str) -> None:
+    """Write rendered report text to a UTF-8 file."""
     with open(path, "w", encoding="utf8") as f:
         f.write(text)
+
+
+def export_report(
+    rows: list[dict[str, Any]],
+    fmt: str,
+    path: str,
+    write: Callable[[str, str], None] = write_file,
+) -> None:
+    """Export student report rows using the injected writer function."""
+    write(path, render(rows, fmt))
