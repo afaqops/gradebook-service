@@ -65,3 +65,12 @@ Note: `report.py` is outside today's task.
   - `tests/test_pct.py`: replaced `loaded` fixture with `state` fixture and called `gradebook.pct(state, "S1")`.
   - `tests/test_properties.py`: called `gradebook.pct(state, "S1")` directly with its local `state`.
 - **Behaviour to address separately**: `pct()` returns `"0"` when a student has no marks (instead of `"0.0"` or `None`/`"N/A"`), and `Handler` routes still read from module-global `STATE` rather than an injected store.
+
+## Lab 09: SOLID Principles in Python
+
+### Jobs performed by `export_report` (Task 2)
+Originally, `export_report` had four separate responsibilities:
+1. Formatting report rows as CSV.
+2. Formatting report rows as JSON.
+3. Selecting the formatter by `fmt` (and raising `ValueError` for unknown formats).
+4. Writing the formatted output string to a file on disk.

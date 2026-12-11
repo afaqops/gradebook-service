@@ -2,14 +2,25 @@ import json
 from typing import Any
 
 
+def to_csv(rows: list[dict[str, Any]]) -> str:
+    """Format student rows as a CSV string."""
+    lines = ["id,name,percentage"]
+    for row in rows:
+        lines.append(f"{row['id']},{row['name']},{row['percentage']}")
+    return "\n".join(lines) + "\n"
+
+
+def to_json(rows: list[dict[str, Any]]) -> str:
+    """Format student rows as a pretty-printed JSON string."""
+    return json.dumps(rows, indent=2) + "\n"
+
+
 def export_report(rows: list[dict[str, Any]], fmt: str, path: str) -> None:
+    """Export student report rows to a file in the requested format."""
     if fmt == "csv":
-        lines = ["id,name,percentage"]
-        for row in rows:
-            lines.append(f"{row['id']},{row['name']},{row['percentage']}")
-        text = "\n".join(lines) + "\n"
+        text = to_csv(rows)
     elif fmt == "json":
-        text = json.dumps(rows, indent=2) + "\n"
+        text = to_json(rows)
     else:
         raise ValueError(f"unknown format: {fmt}")
 
