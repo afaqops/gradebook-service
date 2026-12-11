@@ -16,9 +16,16 @@ def to_json(rows: list[dict[str, Any]]) -> str:
     return json.dumps(rows, indent=2) + "\n"
 
 
+def to_text(rows: list[dict[str, Any]]) -> str:
+    """Format student rows as plain-text lines."""
+    lines = [f"{row['id']} {row['name']} {row['percentage']}" for row in rows]
+    return "\n".join(lines) + "\n"
+
+
 FORMATTERS: dict[str, Callable[[list[dict[str, Any]]], str]] = {
     "csv": to_csv,
     "json": to_json,
+    "text": to_text,
 }
 
 
