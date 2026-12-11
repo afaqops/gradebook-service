@@ -60,9 +60,11 @@ def test_csv_export_with_fake_writer() -> None:
     assert written == [
         (
             "ignored.csv",
-            "id,name,percentage\n"
-            "S1,Ayesha,84.0\n"
-            "S2,Bilal,40.0\n",
+            (
+                "id,name,percentage\n"
+                "S1,Ayesha,84.0\n"
+                "S2,Bilal,40.0\n"
+            ),
         )
     ]
 

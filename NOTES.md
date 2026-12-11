@@ -74,3 +74,12 @@ Originally, `export_report` had four separate responsibilities:
 2. Formatting report rows as JSON.
 3. Selecting the formatter by `fmt` (and raising `ValueError` for unknown formats).
 4. Writing the formatted output string to a file on disk.
+
+### SOLID Principles Applied (Task 6a)
+- **Task 2 — Single Responsibility Principle (SRP):** Extracted `to_csv` and `to_json` from `export_report` so each function has one job and one reason to change.
+- **Task 3 — Open/Closed Principle (OCP):** Replaced the `if/elif` chain with the `FORMATTERS` dictionary and `render()`, making dispatch extensible without modifying existing code.
+- **Task 4 — Open/Closed Principle (OCP):** Added the `"text"` format (`to_text` + one `FORMATTERS` entry) using only insertions and zero deletions to existing code.
+- **Task 5 — Dependency Inversion Principle (DIP):** Extracted `write_file` and injected the `write` callable into `export_report` so orchestration depends on an abstraction (callable signature) rather than concrete disk I/O.
+
+### Why We Did Not Create an Abstract `Formatter` Class (Task 6b)
+Python treats functions as first-class objects and uses duck typing, so any callable matching `(rows) -> str` works directly in `FORMATTERS` without an interface hierarchy. An abstract `Formatter` base class with single-method, stateless subclasses would add unnecessary boilerplate and over-engineering for a problem plain functions solve cleanly.
