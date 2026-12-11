@@ -1,4 +1,5 @@
 import json
+from collections.abc import Callable
 from typing import Any
 
 
@@ -15,14 +16,22 @@ def to_json(rows: list[dict[str, Any]]) -> str:
     return json.dumps(rows, indent=2) + "\n"
 
 
+FORMATTERS: dict[str, Callable[[list[dict[str, Any]]], str]] = {
+    "csv": to_csv,
+    "json": to_json,
+}
+
+
+def render(rows: list[dict[str, Any]], fmt: str) -> str:
+    """Render student rows using the registered formatter for fmt."""
+    formatter = FORMATTERS.get(fmt)
+    if formatter is None:
+        raise ValueError(f"unknown format: {fmt}")
+    return formatter(rows)
+
+
 def export_report(rows: list[dict[str, Any]], fmt: str, path: str) -> None:
     """Export student report rows to a file in the requested format."""
-    if fmt == "csv":
-        text = to_csv(rows)
-    elif fmt == "json":
-        text = to_json(rows)
-    else:
-        raise ValueError(f"unknown format: {fmt}")
-
+    text = render(rows, fmt)
     with open(path, "w", encoding="utf8") as f:
         f.write(text)
