@@ -90,3 +90,14 @@ Python treats functions as first-class objects and uses duck typing, so any call
 - **Hash:** `b8c220b49a1714e7f70d32b201fd31d9dfb3174e` (`b8c220b`)
 - **Commit message:** `Tidy can_sit_exam`
 - **Bug introduced:** Changed `percent >= MINIMUM` to `percent > MINIMUM` in `can_sit_exam`, causing `can_sit_exam(75)` to return `False`.
+
+## Task 6: Reflection Answers
+
+### (a) How is merge different from rebase?
+`git merge` combines two branches while preserving both original commit histories and adding a new merge commit where the lines join. `git rebase` takes the commits from your feature branch and replays them as new commits (with new hashes) on top of the latest `main`, producing a straight, linear history without a merge commit.
+
+### (b) Why must you not rebase pushed commits?
+Rebasing rewrites commit history by creating brand-new commit hashes. If those commits have already been pushed and other teammates have pulled or built on top of them, rebasing causes their local history to diverge from the remote branch. That leads to confusing duplicate commits, painful conflicts, or broken history when someone tries to pull or force-push.
+
+### (c) Why did the given test of `ranking.py` pass although the code had problems?
+`test_normal_class()` only checked the happy path: a non-empty dictionary with positive marks (`{"Ayesha": 84.0, "Bilal": 40.0}`) and a single call to `honour_list("Ayesha")`. It never tested a class whose highest score is `0`, never tested an empty dictionary `{}`, and never called `honour_list()` a second time without passing a list. Passing tests only prove that the tested cases work—they do not prove edge cases or state-isolation rules are handled.
