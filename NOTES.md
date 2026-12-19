@@ -85,3 +85,8 @@ Originally, `export_report` had four separate responsibilities:
 Python treats functions as first-class objects and uses duck typing, so any callable matching `(rows) -> str` works directly in `FORMATTERS` without an interface hierarchy. An abstract `Formatter` base class with single-method, stateless subclasses would add unnecessary boilerplate and over-engineering for a problem plain functions solve cleanly.
 
 # Lab 10 notes
+
+## Task 4: First Bad Commit (git bisect)
+- **Hash:** `b8c220b49a1714e7f70d32b201fd31d9dfb3174e` (`b8c220b`)
+- **Commit message:** `Tidy can_sit_exam`
+- **Bug introduced:** Changed `percent >= MINIMUM` to `percent > MINIMUM` in `can_sit_exam`, causing `can_sit_exam(75)` to return `False`.
