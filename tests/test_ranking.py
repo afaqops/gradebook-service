@@ -6,3 +6,7 @@ def test_normal_class() -> None:
     assert top_student(marks) == "Ayesha"
     assert class_average(marks) == 62.0
     assert honour_list("Ayesha") == ["Ayesha"]
+
+
+def test_top_student_with_zero_score() -> None:
+    assert top_student({"Bilal": 0.0}) == "Bilal"
