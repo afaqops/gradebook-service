@@ -83,3 +83,5 @@ Originally, `export_report` had four separate responsibilities:
 
 ### Why We Did Not Create an Abstract `Formatter` Class (Task 6b)
 Python treats functions as first-class objects and uses duck typing, so any callable matching `(rows) -> str` works directly in `FORMATTERS` without an interface hierarchy. An abstract `Formatter` base class with single-method, stateless subclasses would add unnecessary boilerplate and over-engineering for a problem plain functions solve cleanly.
+
+# Lab 10 notes
