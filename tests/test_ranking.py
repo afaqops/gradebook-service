@@ -1,3 +1,5 @@
+import pytest
+
 from ranking import class_average, honour_list, top_student
 
 
@@ -10,3 +12,10 @@ def test_normal_class() -> None:
 
 def test_top_student_with_zero_score() -> None:
     assert top_student({"Bilal": 0.0}) == "Bilal"
+
+
+def test_empty_class_raises_value_error() -> None:
+    with pytest.raises(ValueError):
+        top_student({})
+    with pytest.raises(ValueError):
+        class_average({})
