@@ -26,3 +26,21 @@
 ### What I rejected and why
 - Rejected introducing an abstract `Formatter` base class with per-format subclasses because plain functions in a `FORMATTERS` dictionary satisfy Open/Closed without unnecessary abstraction layers.
 - Rejected modifying the three provided tests in `tests/test_export.py` as required by the lab instructions.
+
+## Lab 10: Git and Code Review
+
+### What AI generated
+- Used an AI coding assistant to help execute the Git workflow steps (branching, small commits, conflict resolution, rebasing, `git bisect`), review `ranking.py` against the three lab rules, write unit tests for edge cases and bug fixes, draft notes/answers in `NOTES.md`, and generate the Lab 10 report with terminal screenshots.
+
+### What I checked
+- Verified `pytest` passes before every commit across all branches and tasks.
+- Verified the merge conflict in `result.py` combines both docstrings cleanly with all conflict markers removed.
+- Verified the before-and-after `git log --oneline --graph --all` outputs for the rebase in Task 3.
+- Verified `git bisect` identified the exact bad commit in `history` without inspecting `make_history.py`.
+- Verified `REVIEW.md` comments cover all three rules in Section 5, ran `ruff check .` to compare static findings against manual review, and confirmed each new test failed before fixing and passed after fixing.
+- Verified final checks: `pytest`, `ruff check .`, and `mypy result.py attendance.py ranking.py tests` all pass cleanly.
+
+### What I rejected and why
+- Rejected inspecting `make_history.py` directly to locate the bug, following the lab instruction to let `git bisect` find it.
+- Rejected modifying `ranking.py` before recording the review findings in `REVIEW.md` and writing failing tests first.
+- Rejected skipping `git bisect` or rebasing already-pushed commits.
