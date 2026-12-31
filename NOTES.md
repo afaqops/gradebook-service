@@ -111,6 +111,21 @@ Rebasing rewrites commit history by creating brand-new commit hashes. If those c
 ### Why could a classmate who installs pytest next month get a different version?
 Because we installed pytest without pinning it (`python -m pip install pytest`, no `==`), pip resolves to the latest version available on PyPI at install time; if a new pytest release is published next month, `pip install pytest` could install that newer version instead of 9.2.0.
 
+## Task 4: rebuild and drift
+
+After deleting `.venv`, recreating it, running `pip install -r requirements.txt`
+and `python lock.py`, `git diff requirements.txt` printed nothing: the rebuilt
+environment matches the lock file exactly.
+
+Drift caused by `pip install pytest==8.0.0` followed by `python lock.py`:
+```
+-pytest==9.2.0
++pytest==8.0.0
+```
+
+Undone with `git checkout requirements.txt`, `pip install -r requirements.txt`,
+`python lock.py`; `git diff requirements.txt` now prints nothing again.
+
 ## Task 3: locked packages
 
 Four packages asked for in `[project.optional-dependencies] dev` of `pyproject.toml`:
