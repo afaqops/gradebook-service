@@ -110,3 +110,15 @@ Rebasing rewrites commit history by creating brand-new commit hashes. If those c
 
 ### Why could a classmate who installs pytest next month get a different version?
 Because we installed pytest without pinning it (`python -m pip install pytest`, no `==`), pip resolves to the latest version available on PyPI at install time; if a new pytest release is published next month, `pip install pytest` could install that newer version instead of 9.2.0.
+
+## Task 3: locked packages
+
+Four packages asked for in `[project.optional-dependencies] dev` of `pyproject.toml`:
+- `pytest`
+- `ruff`
+- `mypy`
+- `build`
+
+Two packages in `requirements.txt` that I did not ask for directly (transitive dependencies):
+- `iniconfig` (pulled in by `pytest`)
+- `packaging` (pulled in by `build` and `pytest`)
