@@ -59,3 +59,17 @@
 ### What I rejected and why
 - Rejected committing `.venv/` because virtual environments are machine-specific and regenerated from `requirements.txt`.
 - Rejected pinning every dependency in `pyproject.toml`; ranges are used there while exact pins live in the committed `requirements.txt` lock file.
+
+## Lab 12: Continuous Integration
+
+### What AI generated
+- Used an AI coding assistant to write the `.github/workflows/ci.yml` GitHub Actions workflow (Section 5 helper code), add the `ruff check .` and `mypy` quality-gate steps, set up the Python 3.11/3.12/3.13 matrix with `cache: pip`, add the CI badge to `README.md`, and draft the Lab 12 answers in `NOTES.md`.
+
+### What I checked
+- Verified `python -m pytest` passes all 69 tests locally before pushing.
+- Verified `python -m ruff check .` passes cleanly locally before pushing.
+- Verified `python -m mypy` passes cleanly on all source modules locally before pushing.
+- Verified each push to GitHub produces a green Actions run (Tasks 1, 2, 4 and 5) and the intentionally broken push produces a red run (Task 3), then green after the fix.
+
+### What I rejected and why
+- Rejected running CI for the first time only on the server; every command was run locally first so CI is never the first to find a problem.
