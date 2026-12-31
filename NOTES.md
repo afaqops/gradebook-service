@@ -167,3 +167,57 @@ Use a version range (e.g. `pytest` or `setuptools>=61` in `pyproject.toml`) whil
 
 ### (c) Why test the setup steps on a fresh copy?
 A fresh clone contains only what is committed, so following the README there proves a newcomer can reproduce the environment and pass the tests from committed files alone. It catches missing dependencies, wrong relative paths, or steps that only work because of leftovers in your own working tree.
+
+# Lab 12 notes
+
+## Task 1: First workflow
+- Branch: `ci` (created from `main` with `git switch -c ci`)
+- Workflow file: `.github/workflows/ci.yml` (Section 5 helper code; runs `pytest` on push/pull_request on ubuntu-latest with Python 3.12)
+- Run name: **CI**
+- Run ID: 52971145032
+- Result: **green check / success** (commit d29035e on `ci`)
+- Duration: about **20 seconds** (created 2026-12-31T13:14:26Z, completed 2026-12-31T13:14:46Z; job `checks` ran 13:14:28Z–13:14:46Z, ~18 s)
+- Steps and verdicts: actions/checkout@v4 (passed), actions/setup-python@v5 Python 3.12 (passed), `python -m pip install -r requirements.txt` (passed, ~8 s), `python -m pip install -e . --no-deps` (passed, ~2 s), `python -m pytest` (passed, 69 tests, ~3 s)
+
+## Task 3: A red build
+- Branch: `bad` (created from `ci` with `git switch -c bad`)
+- Change: added `import os` at the top of `result.py` (unused import)
+- Commit 252d628 pushed to `bad`; run 52971391506 → **red / failure**
+- Failed step: `Run ruff check .`
+- Error line copied from the run: `result.py:1:8: F401 'os' imported but unused`
+- Earlier steps that passed: actions/checkout@v4, actions/setup-python@v5 (Python 3.12), `python -m pip install -r requirements.txt`, `python -m pip install -e . --no-deps`, `python -m pytest` (all 69 tests passed)
+- Why the job is red anyway: steps run in order and the job stops at the first failed step; ruff is a quality gate, so even though all tests passed, the failed ruff gate makes the whole job red (mypy was skipped because the job already failed).
+- Fix: removed the unused `import os` from `result.py`, committed and pushed (baff321) → run 52971601057 turned **green / success**. Then `git switch ci`.
+
+## Task 4: Matrix
+- Changed the `checks` job to a strategy matrix: `python-version: ["3.11", "3.12", "3.13"]`, with `python-version: ${{ matrix.python-version }}` in `actions/setup-python@v5`
+- Commit 7bad0b5 pushed to `ci`; run 52971682304 → **success**, ~27 s
+- The run shows **three jobs, all green**: `checks (3.11)` success, `checks (3.12)` success, `checks (3.13)` success
+
+## Task 5: Faster, and visible
+- Added `cache: pip` under `with:` of `actions/setup-python@v5` in ci.yml
+- Added the CI badge to README.md: `![CI](https://github.com/afaqops/gradebook-service/actions/workflows/ci.yml/badge.svg)`
+- Commit e0b40e9 pushed (first run with cache): run 52971831031 → success, ~22 s; `python -m pip install -r requirements.txt` took ≈ 5–6 s per matrix job (pip cache populated)
+- `git commit --allow-empty -m "Run CI again"` + push e8926dd (second run): run 52971907860 → success; `python -m pip install -r requirements.txt` took ≈ 5–6 s per matrix job (pip cache restored)
+- Both runs green; badge now renders the last run state on README.md
+
+## Task 6: Protect main
+- PR #1: `ci` -> `main` (opened). Branch protection rule set on `main`: require a pull request before merging, require status checks `checks (3.11)`, `checks (3.12)`, `checks (3.13)` to pass, enforce admins (no bypassing).
+- Branch `red` with the unused `import os` pushed; PR #2 `red` -> `main` opened. Mergeable state: `blocked`; head commit checks failed (ruff F401 on result.py) — Merge button disabled. PR #2 closed **without merging** (merged=false).
+- PR #1 merged when green after the Task 6 answers below were committed to `ci`.
+
+### (a) What is a quality gate?
+A quality gate is a CI step that must pass before code can progress — here `pytest`, `ruff check .` and `mypy`. A red gate means "do not merge": the job stops at the first failed step, so broken or substandard code never reaches the main branch.
+
+### (b) What can a matrix find that one Python version cannot?
+A matrix over Python 3.11, 3.12 and 3.13 can find version-specific problems that a single version misses: syntax that only runs on some versions, deprecations/removals, stdlib or dependency behavior differences, and packaging failures that appear under just one interpreter. Testing only 3.12, for example, would not catch a breakage that happens on 3.11 or 3.13.
+
+### (c) Why protect main?
+Main is the team's production-ready branch. Protection forces every change through a pull request and requires the quality-gate status checks to pass first, so main always stays green and buildable; it prevents accidental direct pushes and unreviewed or broken code from being merged (including by administrators, via enforce_admins).
+
+## Task 2: Quality gates
+- Local verification first (laptop): `python -m pytest` → 69 passed; `python -m ruff check .` → "All checks passed!"; `python -m mypy lock.py result.py attendance.py ranking.py export.py tests gradebook.py errors.py models.py report.py rules.py` → "Success: no issues found in 25 source files"
+- Added two steps at the end of the `checks` job, after the tests: `ruff check .` and `mypy lock.py result.py attendance.py ranking.py export.py tests gradebook.py errors.py models.py report.py rules.py`
+- Commit b9e0606 pushed to `ci`; run 52971234549 → **success**, ~23 s
+- Job step verdicts: checkout (passed), setup-python Python 3.12 (passed), `pip install -r requirements.txt` (passed, ~7 s), `pip install -e . --no-deps` (passed, ~2 s), `pytest` (passed, ~3 s), `ruff check .` (passed), `mypy ...` (passed)
+- Both quality gates pass on GitHub Actions as well as locally.
