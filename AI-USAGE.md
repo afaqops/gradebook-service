@@ -44,3 +44,18 @@
 - Rejected inspecting `make_history.py` directly to locate the bug, following the lab instruction to let `git bisect` find it.
 - Rejected modifying `ranking.py` before recording the review findings in `REVIEW.md` and writing failing tests first.
 - Rejected skipping `git bisect` or rebasing already-pushed commits.
+
+## Lab 11: Reproducible Builds
+
+### What AI generated
+- Used an AI coding assistant to create `.gitignore`, `.gitattributes`, `pyproject.toml`, `lock.py`, `README.md`, and the Lab 11 sections of `NOTES.md`; to run `pytest`, `ruff check`, `mypy`, and `python -m build`; and to reproduce, record, and undo the dependency-drift experiment in `requirements.txt`.
+
+### What I checked
+- Verified `pytest` passes on `main` before branching to `repro`.
+- Verified all tests pass after `pip install -e ".[dev]"`.
+- Verified `git diff requirements.txt` is empty before and after the drift cycle.
+- Verified `pytest`, `ruff check .`, and `mypy` pass before merging `repro` into `main`.
+
+### What I rejected and why
+- Rejected committing `.venv/` because virtual environments are machine-specific and regenerated from `requirements.txt`.
+- Rejected pinning every dependency in `pyproject.toml`; ranges are used there while exact pins live in the committed `requirements.txt` lock file.
