@@ -1,5 +1,7 @@
 # gradebook-service
 
+![CI](https://github.com/afaqops/gradebook-service/actions/workflows/ci.yml/badge.svg)
+
 The department's gradebook. Records students, assessments and marks; reports percentages.
 
 ```bash
