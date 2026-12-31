@@ -137,3 +137,33 @@ Four packages asked for in `[project.optional-dependencies] dev` of `pyproject.t
 Two packages in `requirements.txt` that I did not ask for directly (transitive dependencies):
 - `iniconfig` (pulled in by `pytest`)
 - `packaging` (pulled in by `build` and `pytest`)
+
+## Task 5: wheel contents
+
+`python -m build` produced `dist/gradebook_service-1.0.0-py3-none-any.whl`
+(and the sdist). Files inside the wheel:
+- `attendance.py`, `errors.py`, `export.py`, `gradebook.py`, `models.py`,
+  `ranking.py`, `report.py`, `result.py`, `rules.py` (the nine `py-modules`)
+- `gradebook_service-1.0.0.dist-info/{METADATA, WHEEL, top_level.txt, RECORD}`
+
+Project files NOT inside the wheel: `tests/` (all test modules), `NOTES.md`,
+`README.md`, `AI-USAGE.md`, `REVIEW.md`, `pyproject.toml`, `pytest.ini`,
+`.gitignore`, `.gitattributes`, `lock.py`, `requirements.txt`, `tools/`,
+`screenshots/`. With a `[tool.setuptools] py-modules` build, only the nine
+declared top-level modules are packaged; everything else stays in the source
+tree.
+
+Installing that wheel into a fresh directory and running
+`python -c "import result; print(result.letter(70))"` (the last of the Section 4
+commands) prints `B`.
+
+## Task 6: setup steps and finish
+
+### (a) Range or pin — when do you use each?
+Use a version range (e.g. `pytest` or `setuptools>=61` in `pyproject.toml`) while developing, so you can pick up compatible bug fixes and improvements without editing the manifest every time. Use an exact pin (e.g. `pytest==9.2.0` in `requirements.txt`) for the locked environment, so every machine and every rebuild installs identical versions and builds stay reproducible.
+
+### (b) Why is `requirements.txt` committed but `.venv` is not?
+`requirements.txt` is small, machine-independent, and the single source of truth for the environment, so it belongs in version control. `.venv` is large, machine-specific (absolute paths, compiled binaries, local state), and fully regenerable by running the setup steps, so it must not be committed (it is in `.gitignore`).
+
+### (c) Why test the setup steps on a fresh copy?
+A fresh clone contains only what is committed, so following the README there proves a newcomer can reproduce the environment and pass the tests from committed files alone. It catches missing dependencies, wrong relative paths, or steps that only work because of leftovers in your own working tree.

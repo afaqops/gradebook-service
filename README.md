@@ -15,3 +15,17 @@ curl localhost:8000/report
 ```
 
 It works. That is the only claim made for it.
+
+## Setup
+
+A new person runs these five commands:
+
+```bash
+python -m venv .venv
+.\.venv\Scripts\activate
+python -m pip install -r requirements.txt
+python -m pip install -e . --no-deps
+python -m pytest
+```
+
+(On Linux/macOS, replace the activation command with `source .venv/bin/activate`.)
