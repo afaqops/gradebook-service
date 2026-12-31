@@ -101,3 +101,12 @@ Rebasing rewrites commit history by creating brand-new commit hashes. If those c
 
 ### (c) Why did the given test of `ranking.py` pass although the code had problems?
 `test_normal_class()` only checked the happy path: a non-empty dictionary with positive marks (`{"Ayesha": 84.0, "Bilal": 40.0}`) and a single call to `honour_list("Ayesha")`. It never tested a class whose highest score is `0`, never tested an empty dictionary `{}`, and never called `honour_list()` a second time without passing a list. Passing tests only prove that the tested cases work—they do not prove edge cases or state-isolation rules are handled.
+
+# Lab 11 notes
+
+## Python and pytest versions
+- Python version: `Python 3.15.2` (from `python --version`)
+- pytest version: `pytest 9.2.0` (from `python -m pip list`, alongside `colorama 0.4.6`, `iniconfig 2.3.1`, `packaging 26.4`, `pip 26.2.2`, `pluggy 1.7.0`, `Pygments 2.21.1`)
+
+### Why could a classmate who installs pytest next month get a different version?
+Because we installed pytest without pinning it (`python -m pip install pytest`, no `==`), pip resolves to the latest version available on PyPI at install time; if a new pytest release is published next month, `pip install pytest` could install that newer version instead of 9.2.0.
