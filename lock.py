@@ -18,7 +18,7 @@ def main() -> None:
     lines = []
     for line in frozen.splitlines():
         line = line.strip()
-        if not line or line.startswith("-e ") or line.startswith("#"):
+        if not line or line.startswith(("-e ", "#")):
             continue
         name = line.split(" @ ", 1)[0].split("==", 1)[0].strip().lower()
         if name in LOCAL_PROJECTS:
