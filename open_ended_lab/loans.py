@@ -40,3 +40,21 @@ def calculate_due_date(borrow_date: date, loan_days: int) -> date:
     if loan_days <= 0:
         raise ValueError("loan_days must be positive")
     return borrow_date + timedelta(days=loan_days)
+
+
+def calculate_fine(due_date: date, return_date: date, fine_per_day: float) -> float:
+    """Return the fine for returning the book after the due date.
+
+    Raises ValueError if ``fine_per_day`` is negative. No fine when the book
+    is returned on or before the due date.
+    """
+    if isinstance(fine_per_day, bool) or not isinstance(
+        fine_per_day, (int, float)
+    ):
+        raise ValueError("fine_per_day must be a number")
+    if fine_per_day < 0:
+        raise ValueError("fine_per_day must not be negative")
+    if return_date <= due_date:
+        return 0.0
+    late_days = (return_date - due_date).days
+    return round(late_days * fine_per_day, 2)
