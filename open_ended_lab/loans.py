@@ -14,8 +14,10 @@ Rules
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import date, timedelta
+import json
 
 
 @dataclass(frozen=True)
@@ -78,3 +80,20 @@ def total_owed(loan: Loan, today: date | None = None) -> float:
     if loan.return_date is not None:
         return calculate_fine(loan.due_date, loan.return_date, loan.fine_per_day)
     return calculate_fine(loan.due_date, today, loan.fine_per_day)
+
+
+def save_loan(loan: Loan, write: Callable[[str, str], None]) -> None:
+    """Persist a loan as JSON through an injected ``write`` callable.
+
+    ``write`` receives a path and a JSON string, for example ``write_file``.
+    Keeping disk I/O out of this module makes it testable with a fake writer.
+    """
+    data = {
+        "member_id": loan.member_id,
+        "book_id": loan.book_id,
+        "borrow_date": str(loan.borrow_date),
+        "due_date": str(loan.due_date),
+        "return_date": str(loan.return_date) if loan.return_date else None,
+        "fine_per_day": loan.fine_per_day,
+    }
+    write("loan.json", json.dumps(data, indent=2) + "\n")
