@@ -1,8 +1,9 @@
 """Tests for the Library Loan Tracker (test-first)."""
 
-from datetime import date, timedelta
+from datetime import date, timedelta  # noqa: I001  (import order kept intentional; ruff context varies by cwd)
 
 import pytest
+
 from loans import (
     Loan,
     calculate_due_date,
