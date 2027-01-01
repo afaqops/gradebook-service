@@ -4,7 +4,13 @@ from datetime import date, timedelta
 
 import pytest
 
-from loans import calculate_due_date, calculate_fine  # noqa: F401
+from loans import (
+    Loan,
+    calculate_due_date,
+    calculate_fine,
+    is_overdue,
+    total_owed,
+)  # noqa: F401
 
 
 def test_calculate_due_date_positive_days():
@@ -70,3 +76,29 @@ def test_calculate_fine_negative_rate_raises():
 def test_calculate_fine_bool_rate_raises():
     with pytest.raises(ValueError, match="number"):
         calculate_fine(date(2026, 1, 10), date(2026, 1, 12), True)
+
+
+def test_is_overdue_returned_after_due():
+    assert is_overdue(date(2026, 1, 10), date(2026, 1, 12)) is True
+
+
+def test_is_overdue_returned_on_due_is_boundary_not_overdue():
+    assert is_overdue(date(2026, 1, 10), date(2026, 1, 10)) is False
+
+
+def test_is_overdue_returned_before_due_not_overdue():
+    assert is_overdue(date(2026, 1, 10), date(2026, 1, 9)) is False
+
+
+def test_is_overdue_not_returned_past_due_is_overdue():
+    assert is_overdue(date(2026, 1, 10), None, date(2026, 1, 12)) is True
+
+
+def test_total_owed_no_fine_on_time():
+    loan = Loan("M1", "B1", date(2026, 1, 1), date(2026, 1, 10))
+    assert total_owed(loan, date(2026, 1, 9)) == 0.0
+
+
+def test_total_owed_late_fee():
+    loan = Loan("M1", "B1", date(2026, 1, 1), date(2026, 1, 10), fine_per_day=2.0)
+    assert total_owed(loan, date(2026, 1, 13)) == 6.0
