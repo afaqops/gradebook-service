@@ -10,7 +10,7 @@ from loans import (
     calculate_fine,
     is_overdue,
     total_owed,
-)  # noqa: F401
+)
 
 
 def test_calculate_due_date_positive_days():
