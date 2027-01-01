@@ -14,10 +14,13 @@ Rules
 
 from __future__ import annotations
 
+import json
 from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import date, timedelta
-import json
+
+MIN_LOAN_DAYS = 1
+DEFAULT_FINE_PER_DAY = 1.0
 
 
 @dataclass(frozen=True)
@@ -29,7 +32,7 @@ class Loan:
     borrow_date: date
     due_date: date
     return_date: date | None = None
-    fine_per_day: float = 1.0
+    fine_per_day: float = DEFAULT_FINE_PER_DAY
 
 
 def calculate_due_date(borrow_date: date, loan_days: int) -> date:
@@ -38,8 +41,8 @@ def calculate_due_date(borrow_date: date, loan_days: int) -> date:
     Raises ValueError if ``loan_days`` is not a positive whole number.
     """
     if isinstance(loan_days, bool) or not isinstance(loan_days, int):
-        raise ValueError("loan_days must be a whole number")
-    if loan_days <= 0:
+        raise ValueError("loan_days must be a whole number")  # noqa: TRY004
+    if loan_days < MIN_LOAN_DAYS:
         raise ValueError("loan_days must be positive")
     return borrow_date + timedelta(days=loan_days)
 
@@ -53,7 +56,7 @@ def calculate_fine(due_date: date, return_date: date, fine_per_day: float) -> fl
     if isinstance(fine_per_day, bool) or not isinstance(
         fine_per_day, (int, float)
     ):
-        raise ValueError("fine_per_day must be a number")
+        raise ValueError("fine_per_day must be a number")  # noqa: TRY004
     if fine_per_day < 0:
         raise ValueError("fine_per_day must not be negative")
     if return_date <= due_date:
