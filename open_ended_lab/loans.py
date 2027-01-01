@@ -58,3 +58,23 @@ def calculate_fine(due_date: date, return_date: date, fine_per_day: float) -> fl
         return 0.0
     late_days = (return_date - due_date).days
     return round(late_days * fine_per_day, 2)
+
+
+def is_overdue(
+    due_date: date, return_date: date | None = None, today: date | None = None
+) -> bool:
+    """Return True if the loan is overdue."""
+    if today is None:
+        today = date.today()
+    if return_date is not None:
+        return return_date > due_date
+    return today > due_date
+
+
+def total_owed(loan: Loan, today: date | None = None) -> float:
+    """Return the total fine owed on a loan."""
+    if today is None:
+        today = date.today()
+    if loan.return_date is not None:
+        return calculate_fine(loan.due_date, loan.return_date, loan.fine_per_day)
+    return calculate_fine(loan.due_date, today, loan.fine_per_day)
