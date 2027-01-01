@@ -3,7 +3,6 @@
 from datetime import date, timedelta
 
 import pytest
-
 from loans import (
     Loan,
     calculate_due_date,
