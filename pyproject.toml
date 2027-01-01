@@ -23,3 +23,13 @@ py-modules = [
     "result",
     "rules",
 ]
+
+[tool.ruff]
+exclude = [
+    ".venv",
+    "build",
+    "dist",
+    "open_ended_lab",
+    "__pycache__",
+    "*.egg-info",
+]

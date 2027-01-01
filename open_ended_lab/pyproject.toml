@@ -1,0 +1,20 @@
+[project]
+name = "library-loan-tracker"
+version = "1.0.0"
+description = "A small tested Python module for tracking library loans and overdue fines."
+requires-python = ">=3.10"
+
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+py-modules = ["loans"]
+
+[tool.pytest.ini_options]
+pythonpath = "."
+testpaths = ["tests"]
+
+[tool.mypy]
+strict = true
+exclude = ["tests", ".venv", "build", "dist", "__pycache__"]
